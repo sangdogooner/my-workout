@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PROJECT: HERO FIT</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Inter Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            gym: {
+              bg: '#0b0f19',
+              card: '#131a2a',
+              elevated: '#1b2438',
+              border: '#24304a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Custom scrollbar for horizontal day tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .timer-done-pulse {
+      animation: pulseRing 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-24 selection:bg-blue-500/30">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-gym-bg/90 backdrop-blur-md border-b border-gym-border px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-none">PROJECT: HERO FIT</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5 font-medium">나만의 운동 · 식단 · 체성분 트래커</p>
+        </div>
+      </div>
+      <div id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gym-elevated border border-gym-border text-[11px] text-slate-400">
+        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="sync-text">연결 중...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: WORKOUT ==================== -->
+    <section id="tab-workout" class="space-y-4">
+
+      <!-- Sticky/Collapsible Rest Timer -->
+      <div id="timer-card" class="sticky top-[61px] z-20 rounded-2xl bg-gym-card/95 backdrop-blur-md border border-gym-border shadow-xl overflow-hidden transition-all">
+        <div class="px-4 py-3 flex items-center justify-between cursor-pointer" onclick="toggleTimerCollapse()">
+          <div class="flex items-center gap-2.5">
+            <div id="timer-icon-wrap" class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400 font-medium">휴식 타이머</div>
+              <div id="timer-display" class="text-xl font-extrabold tracking-wider text-white tabular-nums leading-tight">02:00</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+            <button id="timer-start-btn" onclick="toggleTimerRun()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold transition">
+              시작
+            </button>
+            <button onclick="resetTimer()" class="px-2.5 py-1.5 rounded-xl bg-gym-elevated hover:bg-slate-700 active:scale-95 text-slate-300 text-xs font-semibold transition">
+              리셋
+            </button>
+            <button onclick="toggleTimerCollapse()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+              <svg id="timer-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Timer Progress Bar -->
+        <div class="w-full h-1 bg-slate-800">
+          <div id="timer-progress" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+        <!-- Collapsible Presets -->
+        <div id="timer-presets" class="px-4 py-2.5 bg-gym-elevated/50 border-t border-gym-border flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400 font-medium shrink-0">빠른 설정</span>
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <button onclick="setTimerPreset(60)" class="px-2.5 py-1 rounded-lg bg-gym-card border border-gym-border hover:border-blue-500 text-xs font-semibold text-slate-200 active:scale-95 transition">1:00</button>
+            <button onclick="setTimerPreset(90)" class="px-2.5 py-1 rounded-lg bg-gym-card border border-gym-border hover:border-blue-500 text-xs font-semibold text-slate-200 active:scale-95 transition">1:30</button>
+            <button onclick="setTimerPreset(120)" class="px-2.5 py-1 rounded-lg bg-gym-card border border-gym-border hover:border-blue-500 text-xs font-semibold text-slate-200 active:scale-95 transition">2:00</button>
+            <button onclick="setTimerPreset(150)" class="px-2.5 py-1 rounded-lg bg-gym-card border border-gym-border hover:border-blue-500 text-xs font-semibold text-slate-200 active:scale-95 transition">2:30</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 1 ~ Day 5 Selector -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar py-1" id="day-tabs">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Selected Day Summary Header -->
+      <div class="rounded-2xl bg-gym-card border border-gym-border p-4 flex items-start justify-between gap-3">
+        <div>
+          <span id="day-badge" class="inline-block px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-400 text-[11px] font-bold mb-1">DAY 1</span>
+          <h2 id="day-title" class="text-base font-bold text-white leading-snug">밀기 A (가슴 메인 + 측면 어깨 + 삼두)</h2>
+          <p id="day-subtitle" class="text-xs text-slate-400 mt-0.5">완료된 세트: 0 / 19</p>
+        </div>
+        <button onclick="openResetDayModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-gym-elevated hover:bg-slate-700 border border-gym-border text-xs font-semibold text-slate-300 active:scale-95 transition">
+          오늘 체크 초기화
+        </button>
+      </div>
+
+      <!-- Exercise Cards List -->
+      <div id="exercise-list" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Cardio Check Card (for Days 1,2,4,5) -->
+      <div id="cardio-box" class="rounded-2xl bg-gradient-to-r from-emerald-950/50 to-gym-card border border-emerald-500/30 p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="cardio-check-btn" onclick="toggleCardioDone()" class="w-7 h-7 rounded-xl border-2 border-emerald-500/60 flex items-center justify-center transition active:scale-90">
+            <svg class="w-4 h-4 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <div>
+            <div class="text-xs font-bold text-emerald-400">마무리 유산소</div>
+            <div id="cardio-text" class="text-sm font-semibold text-white">경사 걷기 (인클라인 10~12) 20분</div>
+          </div>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">20분</span>
+      </div>
+
+      <!-- Add Exercise Button -->
+      <button onclick="openExerciseModal()" class="w-full py-3.5 rounded-2xl border border-dashed border-slate-700 hover:border-blue-500 hover:bg-blue-500/5 text-slate-300 hover:text-blue-400 text-sm font-bold flex items-center justify-center gap-2 transition active:scale-[0.99]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        종목 추가하기
+      </button>
+    </section>
+
+    <!-- ==================== TAB 2: DIET ==================== -->
+    <section id="tab-diet" class="hidden space-y-4">
+
+      <!-- Workout Day / Rest Day Toggle -->
+      <div class="p-1.5 rounded-2xl bg-gym-card border border-gym-border grid grid-cols-2 gap-1.5">
+        <button id="btn-day-workout" onclick="setDietDayType('workout')" class="py-2.5 rounded-xl text-xs font-bold transition">
+          운동일 (목표 2,100 kcal)
+        </button>
+        <button id="btn-day-rest" onclick="setDietDayType('rest')" class="py-2.5 rounded-xl text-xs font-bold transition">
+          휴식일 (목표 1,950 kcal)
+        </button>
+      </div>
+
+      <!-- Daily Progress Dashboard -->
+      <div class="rounded-2xl bg-gym-card border border-gym-border p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">오늘의 섭취 현황</h2>
+          <button onclick="openResetDietModal()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition">오늘 식단 리셋</button>
+        </div>
+
+        <!-- Calories Bar -->
+        <div>
+          <div class="flex justify-between items-end mb-1.5">
+            <span class="text-xs font-semibold text-slate-300">총 칼로리</span>
+            <div class="text-right">
+              <span id="diet-kcal-now" class="text-lg font-extrabold text-white tabular-nums">0</span>
+              <span id="diet-kcal-target" class="text-xs text-slate-400 font-medium"> / 2,100 kcal</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="diet-kcal-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Protein Bar -->
+        <div>
+          <div class="flex justify-between items-end mb-1.5">
+            <span class="text-xs font-semibold text-slate-300">단백질 <span class="text-[11px] text-slate-500">(권장 135~150g)</span></span>
+            <div class="text-right">
+              <span id="diet-pro-now" class="text-lg font-extrabold text-emerald-400 tabular-nums">0</span>
+              <span class="text-xs text-slate-400 font-medium"> / 145g</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="diet-pro-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Reference Macro Guide -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="rounded-xl bg-gym-elevated/70 border border-gym-border px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400 font-medium">탄수화물 가이드</span>
+            <span class="text-xs font-bold text-amber-300">220~250g</span>
+          </div>
+          <div class="rounded-xl bg-gym-elevated/70 border border-gym-border px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400 font-medium">지방 가이드</span>
+            <span class="text-xs font-bold text-slate-200">50~60g</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Part Daily Meal Checklist -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">4분할 단백질 식단 체크</h3>
+        <div id="meal-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Extra Snacks -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">추가 간식 / 보충 기록</h3>
+          <button onclick="openSnackModal()" class="text-xs font-bold text-blue-400 hover:text-blue-300">+ 간식 추가</button>
+        </div>
+        <div id="extra-list" class="space-y-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BODY & GOALS ==================== -->
+    <section id="tab-body" class="hidden space-y-4">
+
+      <!-- Latest InBody Snapshot -->
+      <div class="rounded-2xl bg-gradient-to-br from-gym-card to-slate-900 border border-gym-border p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[11px] font-bold text-blue-400 uppercase tracking-wider">LATEST INBODY</span>
+            <h2 class="text-base font-bold text-white">현재 체성분 스냅샷</h2>
+          </div>
+          <span id="latest-date-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-gym-elevated text-slate-300 border border-gym-border">신장 177cm</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-gym-elevated/80 border border-gym-border p-3">
+            <div class="text-[11px] text-slate-400 font-medium">체중</div>
+            <div class="text-2xl font-extrabold text-white mt-0.5 tabular-nums"><span id="stat-weight">76.2</span><span class="text-xs font-semibold text-slate-400 ml-1">kg</span></div>
+          </div>
+          <div class="rounded-xl bg-gym-elevated/80 border border-gym-border p-3">
+            <div class="text-[11px] text-slate-400 font-medium">골격근량</div>
+            <div class="text-2xl font-extrabold text-blue-400 mt-0.5 tabular-nums"><span id="stat-muscle">32.2</span><span class="text-xs font-semibold text-slate-400 ml-1">kg</span></div>
+          </div>
+          <div class="rounded-xl bg-gym-elevated/80 border border-gym-border p-3">
+            <div class="text-[11px] text-slate-400 font-medium">체지방률</div>
+            <div class="text-2xl font-extrabold text-amber-400 mt-0.5 tabular-nums"><span id="stat-fat">25.7</span><span class="text-xs font-semibold text-slate-400 ml-1">%</span></div>
+          </div>
+          <div class="rounded-xl bg-gym-elevated/80 border border-gym-border p-3">
+            <div class="text-[11px] text-slate-400 font-medium">내장지방 레벨</div>
+            <div class="text-2xl font-extrabold text-emerald-400 mt-0.5 tabular-nums"><span id="stat-visceral">8</span><span class="text-xs font-semibold text-slate-400 ml-1">Lv</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Goal Roadmap -->
+      <div class="rounded-2xl bg-gym-card border border-gym-border p-4 space-y-4">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          슈퍼히어로 핏 로드맵 (177cm 기준)
+        </h3>
+
+        <!-- Stage 1 -->
+        <div class="rounded-xl bg-gym-elevated/60 border border-blue-500/30 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-400">1단계: 리컴프 & 대사 리셋</span>
+            <span id="stage1-pct" class="text-xs font-bold text-white">0%</span>
+          </div>
+          <p class="text-[11px] text-slate-400">목표: 체지방 15~17% · 골격근량 33~34kg · 내장지방 4~5 이하</p>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="stage1-bar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div id="stage1-detail" class="text-[11px] text-slate-300 flex flex-wrap gap-x-3 gap-y-1"></div>
+        </div>
+
+        <!-- Final Stage -->
+        <div class="rounded-xl bg-gym-elevated/60 border border-emerald-500/30 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-400">최종 목표: 177cm 슈퍼히어로 핏</span>
+            <span id="stage2-pct" class="text-xs font-bold text-white">0%</span>
+          </div>
+          <p class="text-[11px] text-slate-400">목표: 체중 74~76kg · 골격근량 37~39kg · 체지방 10~12%</p>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="stage2-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div id="stage2-detail" class="text-[11px] text-slate-300 flex flex-wrap gap-x-3 gap-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Simple SVG Trend Chart -->
+      <div class="rounded-2xl bg-gym-card border border-gym-border p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white">변화 추이 그래프</h3>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1 text-blue-400"><span class="w-2 h-2 rounded-full bg-blue-400"></span>골격근량</span>
+            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>체지방률</span>
+          </div>
+        </div>
+        <div id="trend-chart-wrap" class="w-full h-40 flex items-center justify-center bg-gym-elevated/40 rounded-xl border border-gym-border/60 p-2">
+          <!-- SVG rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Log New InBody Form -->
+      <div class="rounded-2xl bg-gym-card border border-gym-border p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">새 인바디 기록 추가</h3>
+        <form id="inbody-form" onsubmit="handleAddInbody(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">측정 날짜</label>
+            <input type="date" id="in-date" required class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">체중 (kg)</label>
+              <input type="number" step="0.1" id="in-weight" placeholder="76.2" required class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">골격근량 (kg)</label>
+              <input type="number" step="0.1" id="in-muscle" placeholder="32.2" required class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">체지방률 (%)</label>
+              <input type="number" step="0.1" id="in-fat" placeholder="25.7" required class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">내장지방 레벨</label>
+              <input type="number" step="1" id="in-visceral" placeholder="8" required class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-blue-600/20 transition">
+            인바디 기록 저장
+          </button>
+        </form>
+      </div>
+
+      <!-- History List -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">측정 히스토리</h3>
+        <div id="inbody-history" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-gym-card/95 backdrop-blur-lg border-t border-gym-border pb-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('workout')" id="nav-workout" class="flex flex-col items-center justify-center gap-1 text-blue-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 7v6m14-6v6M7 10h10" />
+        </svg>
+        <span class="text-[11px] font-bold">운동 루틴</span>
+      </button>
+      <button onclick="switchTab('diet')" id="nav-diet" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        <span class="text-[11px] font-bold">식단</span>
+      </button>
+      <button onclick="switchTab('body')" id="nav-body" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[11px] font-bold">체성분·목표</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Exercise Modal -->
+  <div id="exercise-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-gym-card border border-gym-border p-5 space-y-4 shadow-2xl">
+      <h3 id="ex-modal-title" class="text-base font-bold text-white">종목 추가</h3>
+      <form id="ex-form" onsubmit="saveExerciseForm(event)" class="space-y-3">
+        <input type="hidden" id="ex-edit-id" />
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">종목명</label>
+          <input type="text" id="ex-name" required placeholder="예: 덤벨 인클라인 프레스" class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">목표 횟수/시간</label>
+            <input type="text" id="ex-target" required placeholder="예: 8~10회" class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">세트 수</label>
+            <input type="number" id="ex-sets" min="1" max="10" value="4" required class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">휴식 시간 (초)</label>
+          <select id="ex-rest" class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+            <option value="60">1분 (60초)</option>
+            <option value="90">1분 30초 (90초)</option>
+            <option value="120" selected>2분 (120초)</option>
+            <option value="150">2분 30초 (150초)</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('exercise-modal')" class="flex-1 py-2.5 rounded-xl bg-gym-elevated text-slate-300 text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Extra Snack Modal -->
+  <div id="snack-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-gym-card border border-gym-border p-5 space-y-4 shadow-2xl">
+      <h3 class="text-base font-bold text-white">추가 간식 기록</h3>
+      <form onsubmit="saveSnackForm(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">음식/간식 이름</label>
+          <input type="text" id="snack-name" required placeholder="예: 삶은 계란 2알 / 바나나 1개" class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">칼로리 (kcal)</label>
+            <input type="number" id="snack-kcal" required placeholder="140" class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">단백질 (g)</label>
+            <input type="number" id="snack-pro" required placeholder="12" class="w-full rounded-xl bg-gym-elevated border border-gym-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('snack-modal')" class="flex-1 py-2.5 rounded-xl bg-gym-elevated text-slate-300 text-sm font-semibold">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No browser alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-2xl bg-gym-card border border-gym-border p-5 space-y-4 shadow-2xl text-center">
+      <h3 id="confirm-title" class="text-base font-bold text-white">확인</h3>
+      <p id="confirm-msg" class="text-xs text-slate-400 leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-gym-elevated text-slate-300 text-sm font-semibold">취소</button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-800/95 border border-slate-700 text-white text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap">
+    저장되었습니다
+  </div>
+
+  <!-- Firebase & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== DEFAULT SEED DATA ====================
+    const makeSets = (count, defaultReps) =>
+      Array.from({ length: count }, () => ({ weight: '', reps: defaultReps, done: false }));
+
+    const DEFAULT_WORKOUT = {
+      days: [
+        {
+          id: 'day1',
+          short: 'Day 1',
+          label: '밀기 A',
+          title: '밀기 A (가슴 메인 + 측면 어깨 + 삼두)',
+          cardioText: '경사 걷기 (인클라인 10~12) 20분',
+          cardioDone: false,
+          exercises: [
+            { id: 'd1e1', name: '플랫 벤치프레스 (바벨/덤벨)', target: '6~8회', rest: 120, sets: makeSets(4, '8') },
+            { id: 'd1e2', name: '인클라인 덤벨 프레스 (각도 30°)', target: '8~10회', rest: 120, sets: makeSets(4, '10') },
+            { id: 'd1e3', name: '펙덱 플라이 (또는 케이블 플라이)', target: '12~15회', rest: 90, sets: makeSets(3, '12') },
+            { id: 'd1e4', name: '덤벨 사이드 레터럴 레이즈', target: '15~20회', rest: 60, sets: makeSets(4, '15') },
+            { id: 'd1e5', name: '케이블 푸시다운', target: '10~12회', rest: 90, sets: makeSets(4, '12') }
+          ]
+        },
+        {
+          id: 'day2',
+          short: 'Day 2',
+          label: '당기기 A',
+          title: '당기기 A (등 너비 + 측면·후면 어깨 + 이두)',
+          cardioText: '경사 걷기 (인클라인 10~12) 20분',
+          cardioDone: false,
+          exercises: [
+            { id: 'd2e1', name: '풀업 (또는 어시스트/랫풀다운)', target: '8~10회', rest: 120, sets: makeSets(4, '8') },
+            { id: 'd2e2', name: '시티드 케이블 로우', target: '10~12회', rest: 120, sets: makeSets(4, '10') },
+            { id: 'd2e3', name: '암풀다운', target: '12~15회', rest: 90, sets: makeSets(3, '12') },
+            { id: 'd2e4', name: '케이블 사이드 레터럴 레이즈', target: '15~20회', rest: 60, sets: makeSets(4, '15') },
+            { id: 'd2e5', name: '페이스풀', target: '15회', rest: 60, sets: makeSets(3, '15') },
+            { id: 'd2e6', name: '바벨 컬 (또는 EZ바 컬)', target: '10~12회', rest: 90, sets: makeSets(4, '10') }
+          ]
+        },
+        {
+          id: 'day3',
+          short: 'Day 3',
+          label: '유산소·복근',
+          title: '유산소 + 복근 (상체 완전 휴식)',
+          cardioText: null,
+          cardioDone: false,
+          exercises: [
+            { id: 'd3e1', name: '복근 운동 (행잉 레그레이즈 / 크런치 등 2종목)', target: '10~15분', rest: 60, sets: makeSets(4, '15') },
+            { id: 'd3e2', name: '단독 유산소: 경사 걷기(인클라인 10~12) 또는 스텝밀', target: '40~50분', rest: 60, sets: makeSets(1, '45분') }
+          ]
+        },
+        {
+          id: 'day4',
+          short: 'Day 4',
+          label: '밀기 B',
+          title: '밀기 B (윗가슴·어깨 메인 + 측면 어깨 + 삼두)',
+          cardioText: '경사 걷기 (인클라인 10~12) 20분',
+          cardioDone: false,
+          exercises: [
+            { id: 'd4e1', name: '인클라인 벤치프레스 (바벨/스미스)', target: '8~10회', rest: 120, sets: makeSets(4, '8') },
+            { id: 'd4e2', name: '딥스 (또는 체스트 프레스 머신)', target: '8~12회', rest: 120, sets: makeSets(4, '10') },
+            { id: 'd4e3', name: '오버헤드 프레스 (덤벨/머신)', target: '8~10회', rest: 120, sets: makeSets(3, '8') },
+            { id: 'd4e4', name: '덤벨 사이드 레터럴 레이즈', target: '15~20회', rest: 60, sets: makeSets(4, '15') },
+            { id: 'd4e5', name: '오버헤드 케이블 익스텐션', target: '10~12회', rest: 90, sets: makeSets(4, '12') }
+          ]
+        },
+        {
+          id: 'day5',
+          short: 'Day 5',
+          label: '당기기 B',
+          title: '당기기 B (등 두께 + 측면·후면 어깨 + 이두)',
+          cardioText: '경사 걷기 (인클라인 10~12) 20분',
+          cardioDone: false,
+          exercises: [
+            { id: 'd5e1', name: '바벨 로우 (또는 티바/머신 로우)', target: '8~10회', rest: 120, sets: makeSets(4, '8') },
+            { id: 'd5e2', name: '랫풀다운 (와이드/맥그립)', target: '10~12회', rest: 120, sets: makeSets(4, '10') },
+            { id: 'd5e3', name: '암풀다운 (또는 원암 덤벨 로우)', target: '12~15회', rest: 90, sets: makeSets(3, '12') },
+            { id: 'd5e4', name: '케이블 사이드 레터럴 레이즈', target: '15~20회', rest: 60, sets: makeSets(4, '15') },
+            { id: 'd5e5', name: '리어델트 플라이 머신', target: '15회', rest: 60, sets: makeSets(3, '15') },
+            { id: 'd5e6', name: '해머 컬 (또는 인클라인 덤벨 컬)', target: '10~12회', rest: 90, sets: makeSets(4, '12') }
+          ]
+        }
+      ]
+    };
+
+    const DEFAULT_DIET = {
+      dayType: 'workout', // 'workout' (2100) | 'rest' (1950)
+      meals: [
+        { id: 'm1', slot: '아침 (운동 전)', memo: '닭가슴살 1팩 (100~150g)', kcal: 150, protein: 28, done: false },
+        { id: 'm2', slot: '점심 (메인 1)', memo: '고단백 일반식 / 프랜차이즈', kcal: 750, protein: 42, done: false },
+        { id: 'm3', slot: '간식 (오후)', memo: '프로틴 쉐이크 / RTD 음료', kcal: 140, protein: 28, done: false },
+        { id: 'm4', slot: '저녁 (메인 2)', memo: '고단백 일반식', kcal: 750, protein: 42, done: false }
+      ],
+      extras: []
+    };
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const DEFAULT_BODY = {
+      records: [
+        { id: 'init-1', date: todayStr, weight: 76.2, muscle: 32.2, fat: 25.7, visceral: 8 }
+      ]
+    };
+
+    // ==================== APP STATE ====================
+    let state = {
+      activeTab: 'workout',
+      selectedDayIdx: 0,
+      expandedExId: 'd1e1',
+      workout: JSON.parse(JSON.stringify(DEFAULT_WORKOUT)),
+      diet: JSON.parse(JSON.stringify(DEFAULT_DIET)),
+      body: JSON.parse(JSON.stringify(DEFAULT_BODY)),
+    };
+
+    // Firebase handles
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'hero-fit-app';
+
+    // ==================== FIREBASE INIT & SYNC ====================
+    async function initFirebase() {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-text');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          txt.textContent = '로컬 세션';
+          renderAll();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Authenticate FIRST before any Firestore operations
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('Auth failed');
+
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = '클라우드 동기화';
+
+        // RULE 1 & 2: Strict private user path, simple collection listener
+        const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'herofit_data');
+        onSnapshot(colRef, (snapshot) => {
+          let hasWorkout = false, hasDiet = false, hasBody = false;
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (docSnap.id === 'workout' && data.days) {
+              state.workout = data;
+              hasWorkout = true;
+            } else if (docSnap.id === 'diet' && data.meals) {
+              state.diet = data;
+              hasDiet = true;
+            } else if (docSnap.id === 'body' && data.records) {
+              state.body = data;
+              hasBody = true;
+            }
+          });
+          // Seed initial defaults if empty
+          if (!hasWorkout) saveDoc('workout', state.workout, true);
+          if (!hasDiet) saveDoc('diet', state.diet, true);
+          if (!hasBody) saveDoc('body', state.body, true);
+
+          renderAll();
+        }, (err) => {
+          console.error('Firestore snapshot error:', err);
+          dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          txt.textContent = '동기화 오류';
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = '오프라인 모드';
+        renderAll();
+      }
+    }
+
+    async function saveDoc(docName, payload, silent = false) {
+      if (!db || !currentUser) {
+        if (!silent) showToast('저장되었습니다');
+        return;
+      }
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'herofit_data', docName);
+        await setDoc(ref, payload);
+        if (!silent) showToast('클라우드에 저장되었습니다');
+      } catch (e) {
+        console.error('Save error:', e);
+        showToast('저장 중 오류가 발생했습니다');
+      }
+    }
+
+    // ==================== TOAST & MODAL HELPERS ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 2000);
+    }
+
+    window.closeModal = (id) => {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function openConfirm(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      const btn = document.getElementById('confirm-ok-btn');
+      btn.onclick = () => {
+        closeModal('confirm-modal');
+        onConfirm();
+      };
+      openModal('confirm-modal');
+    }
+
+    // ==================== NAVIGATION ====================
+    window.switchTab = (tab) => {
+      state.activeTab = tab;
+      ['workout', 'diet', 'body'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.classList.add('text-blue-400');
+          navBtn.classList.remove('text-slate-400');
+        } else {
+          navBtn.classList.remove('text-blue-400');
+          navBtn.classList.add('text-slate-400');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ==================== REST TIMER (Web Audio API) ====================
+    let timerTotal = 120;
+    let timerRemaining = 120;
+    let timerRunning = false;
+    let timerInterval = null;
+    let timerCollapsed = false;
+
+    function playBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [0, 0.22, 0.44].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.25, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.19);
+        });
+      } catch (e) { /* Ignore audio errors if blocked */ }
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const s = String(timerRemaining % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      const pct = timerTotal > 0 ? (timerRemaining / timerTotal) * 100 : 0;
+      document.getElementById('timer-progress').style.width = `${pct}%`;
+
+      const startBtn = document.getElementById('timer-start-btn');
+      startBtn.textContent = timerRunning ? '일시정지' : '시작';
+      startBtn.className = timerRunning
+        ? 'px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold transition'
+        : 'px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold transition';
+    }
+
+    window.setTimerPreset = (sec, autoStart = false) => {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerTotal = sec;
+      timerRemaining = sec;
+      document.getElementById('timer-card').classList.remove('timer-done-pulse', 'border-emerald-400');
+      updateTimerUI();
+      if (autoStart) window.toggleTimerRun();
+    };
+
+    window.toggleTimerRun = () => {
+      document.getElementById('timer-card').classList.remove('timer-done-pulse', 'border-emerald-400');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        updateTimerUI();
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerTotal;
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          if (timerRemaining <= 0) {
+            timerRemaining = 0;
+            clearInterval(timerInterval);
+            timerRunning = false;
+            playBeep();
+            document.getElementById('timer-card').classList.add('timer-done-pulse', 'border-emerald-400');
+            showToast('휴식 종료! 다음 세트를 시작하세요');
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+    };
+
+    window.resetTimer = () => {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerRemaining = timerTotal;
+      document.getElementById('timer-card').classList.remove('timer-done-pulse', 'border-emerald-400');
+      updateTimerUI();
+    };
+
+    window.toggleTimerCollapse = () => {
+      timerCollapsed = !timerCollapsed;
+      document.getElementById('timer-presets').classList.toggle('hidden', timerCollapsed);
+      document.getElementById('timer-chevron').style.transform = timerCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+    };
+
+    // ==================== TAB 1: WORKOUT RENDER & ACTIONS ====================
+    function renderWorkout() {
+      const days = state.workout.days;
+      const dayTabsEl = document.getElementById('day-tabs');
+      dayTabsEl.innerHTML = days.map((d, idx) => {
+        const active = idx === state.selectedDayIdx;
+        return `
+          <button onclick="selectDay(${idx})" class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition active:scale-95 ${
+            active
+              ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-600/25'
+              : 'bg-gym-card border-gym-border text-slate-400 hover:text-slate-200'
+          }">
+            <div class="text-[10px] font-bold opacity-80">${d.short}</div>
+            <div class="text-xs font-extrabold">${d.label}</div>
+          </button>
+        `;
+      }).join('');
+
+      const day = days[state.selectedDayIdx];
+      document.getElementById('day-badge').textContent = day.short.toUpperCase();
+      document.getElementById('day-title').textContent = day.title;
+
+      let totalSets = 0, doneSets = 0;
+      day.exercises.forEach(ex => {
+        totalSets += ex.sets.length;
+        doneSets += ex.sets.filter(s => s.done).length;
+      });
+      document.getElementById('day-subtitle').textContent = `완료된 세트: ${doneSets} / ${totalSets}`;
+
+      // Exercise Cards
+      const listEl = document.getElementById('exercise-list');
+      listEl.innerHTML = day.exercises.map((ex, exIdx) => {
+        const isExpanded = state.expandedExId === ex.id;
+        const exDoneCount = ex.sets.filter(s => s.done).length;
+        const allDone = exDoneCount === ex.sets.length && ex.sets.length > 0;
+        const restLabel = ex.rest >= 60 ? `${Math.floor(ex.rest / 60)}분${ex.rest % 60 ? ' ' + (ex.rest % 60) + '초' : ''}` : `${ex.rest}초`;
+
+        return `
+          <div class="rounded-2xl bg-gym-card border ${allDone ? 'border-emerald-500/40' : 'border-gym-border'} overflow-hidden transition">
+            <!-- Card Header -->
+            <div class="p-4 flex items-start justify-between gap-2 cursor-pointer" onclick="toggleExpandEx('${ex.id}')">
+              <div class="flex items-start gap-3">
+                <div class="w-6 h-6 rounded-lg ${allDone ? 'bg-emerald-500 text-slate-950' : 'bg-gym-elevated text-slate-300'} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                  ${allDone ? '✓' : exIdx + 1}
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold ${allDone ? 'text-emerald-300' : 'text-white'} leading-snug">${ex.name}</h3>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-400">
+                    <span class="px-1.5 py-0.5 rounded bg-gym-elevated text-slate-300 font-semibold">${ex.sets.length}세트 × ${ex.target}</span>
+                    <span>휴식 ${restLabel}</span>
+                    <span class="text-blue-400 font-bold">${exDoneCount}/${ex.sets.length} 완료</span>
+                  </div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 shrink-0 mt-1 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+
+            <!-- Expanded Set Table -->
+            ${isExpanded ? `
+              <div class="px-4 pb-4 pt-1 border-t border-gym-border/70 space-y-2.5 bg-gym-elevated/30">
+                <div class="flex items-center justify-between pt-2">
+                  <button onclick="setTimerPreset(${ex.rest}, true)" class="px-3 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    타이머 시작 (${restLabel})
+                  </button>
+                  <div class="flex items-center gap-2">
+                    <button onclick="openExerciseModal('${ex.id}')" class="text-xs text-slate-400 hover:text-white px-2 py-1">수정</button>
+                    <button onclick="deleteExercise('${ex.id}')" class="text-xs text-rose-400/80 hover:text-rose-400 px-2 py-1">삭제</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 px-1 pt-1">
+                  <div class="col-span-2 text-center">SET</div>
+                  <div class="col-span-4 text-center">중량 (kg)</div>
+                  <div class="col-span-4 text-center">횟수</div>
+                  <div class="col-span-2 text-center">완료</div>
+                </div>
+
+                <div class="space-y-2">
+                  ${ex.sets.map((s, sIdx) => `
+                    <div class="grid grid-cols-12 gap-2 items-center ${s.done ? 'opacity-70' : ''}">
+                      <div class="col-span-2 text-center text-xs font-extrabold text-slate-400">${sIdx + 1}</div>
+                      <div class="col-span-4">
+                        <input type="number" step="0.5" value="${s.weight}" placeholder="kg"
+                          onchange="updateSetVal('${ex.id}', ${sIdx}, 'weight', this.value)"
+                          class="w-full rounded-xl bg-gym-card border border-gym-border px-2.5 py-2 text-center text-sm font-bold text-white focus:outline-none focus:border-blue-500" />
+                      </div>
+                      <div class="col-span-4">
+                        <input type="text" value="${s.reps}" placeholder="횟수"
+                          onchange="updateSetVal('${ex.id}', ${sIdx}, 'reps', this.value)"
+                          class="w-full rounded-xl bg-gym-card border border-gym-border px-2.5 py-2 text-center text-sm font-bold text-white focus:outline-none focus:border-blue-500" />
+                      </div>
+                      <div class="col-span-2 flex justify-center">
+                        <button onclick="toggleSetDone('${ex.id}', ${sIdx})" class="w-9 h-9 rounded-xl border-2 flex items-center justify-center transition active:scale-90 ${
+                          s.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'bg-gym-card border-slate-600 text-transparent'
+                        }">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Cardio box
+      const cardioBox = document.getElementById('cardio-box');
+      if (day.cardioText) {
+        cardioBox.classList.remove('hidden');
+        document.getElementById('cardio-text').textContent = day.cardioText;
+        const cBtn = document.getElementById('cardio-check-btn');
+        const cSvg = cBtn.querySelector('svg');
+        if (day.cardioDone) {
+          cBtn.classList.add('bg-emerald-500', 'border-emerald-500');
+          cSvg.classList.remove('hidden');
+        } else {
+          cBtn.classList.remove('bg-emerald-500', 'border-emerald-500');
+          cSvg.classList.add('hidden');
+        }
+      } else {
+        cardioBox.classList.add('hidden');
+      }
+    }
+
+    window.selectDay = (idx) => {
+      state.selectedDayIdx = idx;
+      const firstEx = state.workout.days[idx].exercises[0];
+      state.expandedExId = firstEx ? firstEx.id : null;
+      renderWorkout();
+    };
+
+    window.toggleExpandEx = (exId) => {
+      state.expandedExId = state.expandedExId === exId ? null : exId;
+      renderWorkout();
+    };
+
+    window.updateSetVal = (exId, setIdx, field, val) => {
+      const ex = state.workout.days[state.selectedDayIdx].exercises.find(e => e.id === exId);
+      if (!ex) return;
+      ex.sets[setIdx][field] = val;
+      saveDoc('workout', state.workout, true);
+    };
+
+    window.toggleSetDone = (exId, setIdx) => {
+      const ex = state.workout.days[state.selectedDayIdx].exercises.find(e => e.id === exId);
+      if (!ex) return;
+      ex.sets[setIdx].done = !ex.sets[setIdx].done;
+      renderWorkout();
+      saveDoc('workout', state.workout, true);
+    };
+
+    window.toggleCardioDone = () => {
+      const day = state.workout.days[state.selectedDayIdx];
+      day.cardioDone = !day.cardioDone;
+      renderWorkout();
+      saveDoc('workout', state.workout);
+    };
+
+    window.openResetDayModal = () => {
+      const day = state.workout.days[state.selectedDayIdx];
+      openConfirm(
+        `${day.short} 체크 초기화`,
+        '오늘 완료 체크만 모두 해제합니다. 입력해 둔 마지막 중량(kg)과 횟수는 그대로 유지됩니다.',
+        () => {
+          day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; }));
+          day.cardioDone = false;
+          renderWorkout();
+          saveDoc('workout', state.workout);
+        }
+      );
+    };
+
+    window.openExerciseModal = (editId = null) => {
+      const titleEl = document.getElementById('ex-modal-title');
+      document.getElementById('ex-edit-id').value = editId || '';
+      if (editId) {
+        const ex = state.workout.days[state.selectedDayIdx].exercises.find(e => e.id === editId);
+        titleEl.textContent = '종목 수정';
+        document.getElementById('ex-name').value = ex.name;
+        document.getElementById('ex-target').value = ex.target;
+        document.getElementById('ex-sets').value = ex.sets.length;
+        document.getElementById('ex-rest').value = ex.rest;
+      } else {
+        titleEl.textContent = '종목 추가';
+        document.getElementById('ex-form').reset();
+        document.getElementById('ex-sets').value = 4;
+        document.getElementById('ex-rest').value = 120;
+      }
+      openModal('exercise-modal');
+    };
+
+    window.saveExerciseForm = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('ex-edit-id').value;
+      const name = document.getElementById('ex-name').value.trim();
+      const target = document.getElementById('ex-target').value.trim();
+      const setCount = Math.max(1, Math.min(10, parseInt(document.getElementById('ex-sets').value, 10) || 4));
+      const rest = parseInt(document.getElementById('ex-rest').value, 10) || 120;
+      const day = state.workout.days[state.selectedDayIdx];
+
+      if (editId) {
+        const ex = day.exercises.find(item => item.id === editId);
+        if (ex) {
+          ex.name = name;
+          ex.target = target;
+          ex.rest = rest;
+          if (setCount > ex.sets.length) {
+            for (let i = ex.sets.length; i < setCount; i++) ex.sets.push({ weight: '', reps: '', done: false });
+          } else if (setCount < ex.sets.length) {
+            ex.sets = ex.sets.slice(0, setCount);
+          }
+        }
+      } else {
+        const newId = 'ex-' + Date.now();
+        day.exercises.push({ id: newId, name, target, rest, sets: makeSets(setCount, '') });
+        state.expandedExId = newId;
+      }
+
+      closeModal('exercise-modal');
+      renderWorkout();
+      saveDoc('workout', state.workout);
+    };
+
+    window.deleteExercise = (exId) => {
+      openConfirm('종목 삭제', '이 운동 종목을 루틴에서 삭제할까요?', () => {
+        const day = state.workout.days[state.selectedDayIdx];
+        day.exercises = day.exercises.filter(e => e.id !== exId);
+        renderWorkout();
+        saveDoc('workout', state.workout);
+      });
+    };
+
+    // ==================== TAB 2: DIET RENDER & ACTIONS ====================
+    function renderDiet() {
+      const isWorkout = state.diet.dayType === 'workout';
+      const targetKcal = isWorkout ? 2100 : 1950;
+      const targetPro = 145;
+
+      const btnW = document.getElementById('btn-day-workout');
+      const btnR = document.getElementById('btn-day-rest');
+      btnW.className = isWorkout
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-md transition'
+        : 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+      btnR.className = !isWorkout
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md transition'
+        : 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+
+      let curKcal = 0, curPro = 0;
+      state.diet.meals.forEach(m => {
+        if (m.done) {
+          curKcal += Number(m.kcal) || 0;
+          curPro += Number(m.protein) || 0;
+        }
+      });
+      state.diet.extras.forEach(x => {
+        curKcal += Number(x.kcal) || 0;
+        curPro += Number(x.protein) || 0;
+      });
+
+      document.getElementById('diet-kcal-now').textContent = curKcal.toLocaleString();
+      document.getElementById('diet-kcal-target').textContent = ` / ${targetKcal.toLocaleString()} kcal`;
+      document.getElementById('diet-pro-now').textContent = curPro;
+
+      const kcalPct = Math.min(100, Math.round((curKcal / targetKcal) * 100));
+      const proPct = Math.min(100, Math.round((curPro / targetPro) * 100));
+      document.getElementById('diet-kcal-bar').style.width = `${kcalPct}%`;
+      document.getElementById('diet-pro-bar').style.width = `${proPct}%`;
+
+      // Render 4 meals
+      const mealEl = document.getElementById('meal-list');
+      mealEl.innerHTML = state.diet.meals.map((m, idx) => `
+        <div class="rounded-2xl bg-gym-card border ${m.done ? 'border-emerald-500/40' : 'border-gym-border'} p-3.5 space-y-2.5 transition">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleMealDone(${idx})" class="w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                m.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 text-transparent'
+              }">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+              <span class="text-sm font-bold ${m.done ? 'text-emerald-300' : 'text-white'}">${m.slot}</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs font-bold">
+              <span class="text-slate-300">${m.kcal} kcal</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-emerald-400">단백질 ${m.protein}g</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-12 gap-2 pl-10">
+            <input type="text" value="${m.memo}" placeholder="메뉴 메모"
+              onchange="updateMeal(${idx}, 'memo', this.value)"
+              class="col-span-6 rounded-lg bg-gym-elevated border border-gym-border px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500" />
+            <input type="number" value="${m.kcal}" placeholder="kcal"
+              onchange="updateMeal(${idx}, 'kcal', Number(this.value))"
+              class="col-span-3 rounded-lg bg-gym-elevated border border-gym-border px-2 py-1.5 text-xs text-center text-white font-semibold focus:outline-none focus:border-blue-500" />
+            <input type="number" value="${m.protein}" placeholder="단백질g"
+              onchange="updateMeal(${idx}, 'protein', Number(this.value))"
+              class="col-span-3 rounded-lg bg-gym-elevated border border-gym-border px-2 py-1.5 text-xs text-center text-emerald-300 font-semibold focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      `).join('');
+
+      // Render Extras
+      const extraEl = document.getElementById('extra-list');
+      if (state.diet.extras.length === 0) {
+        extraEl.innerHTML = `<div class="rounded-xl bg-gym-card/60 border border-dashed border-gym-border py-4 text-center text-xs text-slate-500">추가된 간식이 없습니다</div>`;
+      } else {
+        extraEl.innerHTML = state.diet.extras.map((x, idx) => `
+          <div class="rounded-xl bg-gym-card border border-gym-border px-3.5 py-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${x.name}</div>
+              <div class="text-[11px] text-slate-400">${x.kcal} kcal · 단백질 ${x.protein}g</div>
+            </div>
+            <button onclick="deleteExtra(${idx})" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1">삭제</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    window.setDietDayType = (type) => {
+      state.diet.dayType = type;
+      renderDiet();
+      saveDoc('diet', state.diet, true);
+    };
+
+    window.toggleMealDone = (idx) => {
+      state.diet.meals[idx].done = !state.diet.meals[idx].done;
+      renderDiet();
+      saveDoc('diet', state.diet, true);
+    };
+
+    window.updateMeal = (idx, field, val) => {
+      state.diet.meals[idx][field] = val;
+      renderDiet();
+      saveDoc('diet', state.diet, true);
+    };
+
+    window.openSnackModal = () => {
+      document.getElementById('snack-name').value = '';
+      document.getElementById('snack-kcal').value = '';
+      document.getElementById('snack-pro').value = '';
+      openModal('snack-modal');
+    };
+
+    window.saveSnackForm = (e) => {
+      e.preventDefault();
+      state.diet.extras.push({
+        id: 'ext-' + Date.now(),
+        name: document.getElementById('snack-name').value.trim(),
+        kcal: Number(document.getElementById('snack-kcal').value) || 0,
+        protein: Number(document.getElementById('snack-pro').value) || 0
+      });
+      closeModal('snack-modal');
+      renderDiet();
+      saveDoc('diet', state.diet);
+    };
+
+    window.deleteExtra = (idx) => {
+      state.diet.extras.splice(idx, 1);
+      renderDiet();
+      saveDoc('diet', state.diet);
+    };
+
+    window.openResetDietModal = () => {
+      openConfirm('오늘 식단 리셋', '체크 표시와 추가 간식을 모두 초기화할까요?', () => {
+        state.diet.meals.forEach(m => { m.done = false; });
+        state.diet.extras = [];
+        renderDiet();
+        saveDoc('diet', state.diet);
+      });
+    };
+
+    // ==================== TAB 3: BODY & GOALS RENDER & ACTIONS ====================
+    function clamp(v, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function renderBody() {
+      const sorted = [...state.body.records].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1] || DEFAULT_BODY.records[0];
+
+      document.getElementById('stat-weight').textContent = Number(latest.weight).toFixed(1);
+      document.getElementById('stat-muscle').textContent = Number(latest.muscle).toFixed(1);
+      document.getElementById('stat-fat').textContent = Number(latest.fat).toFixed(1);
+      document.getElementById('stat-visceral').textContent = latest.visceral;
+      document.getElementById('latest-date-badge').textContent = `177cm · ${latest.date}`;
+
+      // Stage 1 Progress (Baseline: fat 25.7 -> 16%, muscle 32.2 -> 33.5, visceral 8 -> 5)
+      const s1Fat = clamp(((25.7 - latest.fat) / (25.7 - 16)) * 100);
+      const s1Mus = clamp(((latest.muscle - 32.2) / (33.5 - 32.2)) * 100);
+      const s1Vis = clamp(((8 - latest.visceral) / (8 - 5)) * 100);
+      const s1Avg = Math.round((s1Fat * 0.5) + (s1Mus * 0.25) + (s1Vis * 0.25));
+
+      document.getElementById('stage1-pct').textContent = `${s1Avg}%`;
+      document.getElementById('stage1-bar').style.width = `${s1Avg}%`;
+      document.getElementById('stage1-detail').innerHTML = `
+        <span>체지방 ${Math.max(0, latest.fat - 16).toFixed(1)}% 남음</span>
+        <span>근육 +${Math.max(0, 33.5 - latest.muscle).toFixed(1)}kg</span>
+        <span>내장지방 ${Math.max(0, latest.visceral - 5)}Lv 남음</span>
+      `;
+
+      // Final Stage Progress (fat 25.7 -> 11%, muscle 32.2 -> 38.0)
+      const s2Fat = clamp(((25.7 - latest.fat) / (25.7 - 11)) * 100);
+      const s2Mus = clamp(((latest.muscle - 32.2) / (38.0 - 32.2)) * 100);
+      const s2Avg = Math.round((s2Fat * 0.5) + (s2Mus * 0.5));
+
+      document.getElementById('stage2-pct').textContent = `${s2Avg}%`;
+      document.getElementById('stage2-bar').style.width = `${s2Avg}%`;
+      document.getElementById('stage2-detail').innerHTML = `
+        <span>목표 골격근량 37~39kg (현재 ${latest.muscle}kg)</span>
+        <span>목표 체지방 10~12% (현재 ${latest.fat}%)</span>
+      `;
+
+      // Render SVG Trend Chart
+      renderTrendChart(sorted);
+
+      // Render History List (newest first)
+      const histEl = document.getElementById('inbody-history');
+      const reversed = [...sorted].reverse();
+      histEl.innerHTML = reversed.map((r) => `
+        <div class="rounded-xl bg-gym-card border border-gym-border px-3.5 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-300">${r.date}</div>
+            <div class="text-xs text-slate-400 mt-0.5 flex flex-wrap gap-x-2.5">
+              <span>체중 <b class="text-white">${r.weight}kg</b></span>
+              <span>근육 <b class="text-blue-400">${r.muscle}kg</b></span>
+              <span>체지방 <b class="text-amber-400">${r.fat}%</b></span>
+              <span>내장 <b class="text-emerald-400">Lv.${r.visceral}</b></span>
+            </div>
+          </div>
+          ${state.body.records.length > 1 ? `
+            <button onclick="deleteInbody('${r.id}')" class="text-xs text-rose-400/80 hover:text-rose-400 px-2 py-1">삭제</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderTrendChart(records) {
+      const wrap = document.getElementById('trend-chart-wrap');
+      if (records.length < 2) {
+        wrap.innerHTML = `<div class="text-xs text-slate-500 text-center">인바디 기록이 2개 이상 쌓이면<br/>골격근량·체지방률 변화 그래프가 표시됩니다.</div>`;
+        return;
+      }
+
+      const w = 320, h = 130, padX = 24, padY = 18;
+      const muscles = records.map(r => r.muscle);
+      const fats = records.map(r => r.fat);
+      const minVal = Math.min(...muscles, ...fats) - 2;
+      const maxVal = Math.max(...muscles, ...fats) + 2;
+      const range = maxVal - minVal || 1;
+
+      const toX = (i) => padX + (i / (records.length - 1)) * (w - padX * 2);
+      const toY = (v) => h - padY - ((v - minVal) / range) * (h - padY * 2);
+
+      const mPoints = records.map((r, i) => `${toX(i)},${toY(r.muscle)}`).join(' ');
+      const fPoints = records.map((r, i) => `${toX(i)},${toY(r.fat)}`).join(' ');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${mPoints}" />
+          <polyline fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${fPoints}" />
+          ${records.map((r, i) => `
+            <circle cx="${toX(i)}" cy="${toY(r.muscle)}" r="3.5" fill="#3b82f6" />
+            <circle cx="${toX(i)}" cy="${toY(r.fat)}" r="3.5" fill="#f59e0b" />
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    window.handleAddInbody = (e) => {
+      e.preventDefault();
+      const rec = {
+        id: 'ib-' + Date.now(),
+        date: document.getElementById('in-date').value,
+        weight: parseFloat(document.getElementById('in-weight').value),
+        muscle: parseFloat(document.getElementById('in-muscle').value),
+        fat: parseFloat(document.getElementById('in-fat').value),
+        visceral: parseInt(document.getElementById('in-visceral').value, 10)
+      };
+      state.body.records.push(rec);
+      document.getElementById('inbody-form').reset();
+      document.getElementById('in-date').value = todayStr;
+      renderBody();
+      saveDoc('body', state.body);
+    };
+
+    window.deleteInbody = (id) => {
+      openConfirm('기록 삭제', '이 인바디 기록을 삭제할까요?', () => {
+        state.body.records = state.body.records.filter(r => r.id !== id);
+        renderBody();
+        saveDoc('body', state.body);
+      });
+    };
+
+    function renderAll() {
+      renderWorkout();
+      renderDiet();
+      renderBody();
+    }
+
+    // Initialize default date & start app
+    document.getElementById('in-date').value = todayStr;
+    updateTimerUI();
+    initFirebase();
+  </script>
+</body>
+</html>
